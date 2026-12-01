@@ -22,20 +22,17 @@ pub struct ProfileQuery {
 pub struct UpdateProfileInput {
     #[validate(required, max_length(80))]
     pub name: String,
-    #[serde(default)]
     #[validate(max_length(500))]
-    pub bio: String,
-    #[serde(default)]
+    pub bio: Option<String>,
     #[validate(max_length(120))]
-    pub location: String,
-    #[serde(default)]
+    pub location: Option<String>,
     #[validate(max_length(255))]
-    pub website: String,
+    pub website: Option<String>,
     #[serde(default)]
     pub is_protected: bool,
-    #[validate(image, max_kilobytes(5120))]
+    #[validate(image, max_kilobytes(15360))]
     pub avatar: Option<UploadedFile>,
-    #[validate(image, max_kilobytes(8192))]
+    #[validate(image, max_kilobytes(15360))]
     pub banner: Option<UploadedFile>,
 }
 
@@ -173,11 +170,15 @@ pub async fn update_profile(
         banner_url = Some(uploaded.url);
     }
 
+    let bio = input.bio.as_deref().unwrap_or("").trim();
+    let location = input.location.as_deref().unwrap_or("").trim();
+    let website = input.website.as_deref().unwrap_or("").trim();
+
     update!(user {
         name: input.name.trim(),
-        bio: input.bio.trim(),
-        location: input.location.trim(),
-        website: input.website.trim(),
+        bio,
+        location,
+        website,
         is_protected: input.is_protected,
         avatar_url,
         banner_url,

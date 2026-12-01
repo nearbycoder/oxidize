@@ -11,9 +11,8 @@ pub struct UploadMediaInput {
     #[validate(image, max_kilobytes(15360))]
     pub file: Option<UploadedFile>,
     pub gif_url: Option<String>,
-    #[serde(default)]
     #[validate(max_length(1000))]
-    pub alt_text: String,
+    pub alt_text: Option<String>,
     pub width: Option<i32>,
     pub height: Option<i32>,
 }
@@ -30,10 +29,11 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<UploadMediaInput>,
 ) -> laravel::Result<Json<serde_json::Value>> {
+    let alt_text = input.alt_text.unwrap_or_default();
     let attachment = if let Some(file) = input.file {
-        media::store_uploaded_media(user.id, file, input.alt_text, "media").await?
+        media::store_uploaded_media(user.id, file, alt_text, "media").await?
     } else if let Some(gif_url) = input.gif_url.as_deref().filter(|s| !s.is_empty()) {
-        media::store_external_gif(user.id, gif_url, input.alt_text, input.width, input.height).await?
+        media::store_external_gif(user.id, gif_url, alt_text, input.width, input.height).await?
     } else {
         return Err(laravel::abort(422));
     };

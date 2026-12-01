@@ -12,7 +12,7 @@ import {
     VolumeX,
     X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Avatar, VerifiedBadge } from '../../components/Avatar';
 import { PostCard } from '../../components/PostCard';
 import { AppLayout } from '../../layouts/AppLayout';
@@ -41,6 +41,8 @@ export default function ProfileShow({
     const { auth } = usePage<SharedProps>().props;
     const isMe = auth?.user?.id === profile.id;
     const [editOpen, setEditOpen] = useState(false);
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const [bannerPreview, setBannerPreview] = useState<string | null>(null);
 
     const form = useForm<{
         name: string;
@@ -60,12 +62,62 @@ export default function ProfileShow({
         banner: null,
     });
 
+    useEffect(() => {
+        if (!form.data.avatar) {
+            setAvatarPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(form.data.avatar);
+        setAvatarPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [form.data.avatar]);
+
+    useEffect(() => {
+        if (!form.data.banner) {
+            setBannerPreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(form.data.banner);
+        setBannerPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [form.data.banner]);
+
+    function openEditModal() {
+        form.clearErrors();
+        form.setData({
+            name: profile.name,
+            bio: profile.bio,
+            location: profile.location,
+            website: profile.website,
+            is_protected: profile.is_protected,
+            avatar: null,
+            banner: null,
+        });
+        setEditOpen(true);
+    }
+
     function saveProfile(e: React.FormEvent) {
         e.preventDefault();
+        form.transform((data) => {
+            const payload: Record<string, string | boolean | File> = {
+                name: data.name,
+                bio: data.bio,
+                location: data.location,
+                website: data.website,
+                is_protected: data.is_protected,
+            };
+            if (data.avatar) payload.avatar = data.avatar;
+            if (data.banner) payload.banner = data.banner;
+            return payload;
+        });
         form.post('/profile', {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => setEditOpen(false),
+            onSuccess: () => {
+                form.setData('avatar', null);
+                form.setData('banner', null);
+                setEditOpen(false);
+            },
         });
     }
 
@@ -118,7 +170,7 @@ export default function ProfileShow({
                         {isMe ? (
                             <button
                                 type="button"
-                                onClick={() => setEditOpen(true)}
+                                onClick={openEditModal}
                                 className="rounded-full border border-[var(--border)] px-4 py-1.5 text-sm font-bold transition hover:bg-[var(--bg-hover)]"
                             >
                                 Edit profile
@@ -324,10 +376,27 @@ export default function ProfileShow({
                         </div>
 
                         <div className="flex flex-col gap-3.5 p-4">
+                            {Object.keys(form.errors).length > 0 && (
+                                <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
+                                    {Object.entries(form.errors).map(([field, msg]) => (
+                                        <p key={field}>{msg}</p>
+                                    ))}
+                                </div>
+                            )}
                             <div className="grid grid-cols-2 gap-3">
-                                <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--border)] p-3 text-xs text-[var(--text-muted)] hover:border-[#1D9BF0]">
-                                    <Camera className="h-5 w-5" />
-                                    <span>{form.data.avatar ? form.data.avatar.name : 'Upload avatar'}</span>
+                                <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border)] p-3 text-xs text-[var(--text-muted)] hover:border-[#1D9BF0]">
+                                    {avatarPreview ? (
+                                        <img
+                                            src={avatarPreview}
+                                            alt="Avatar preview"
+                                            className="h-12 w-12 rounded-full object-cover"
+                                        />
+                                    ) : (
+                                        <Camera className="h-5 w-5" />
+                                    )}
+                                    <span className="max-w-full truncate">
+                                        {form.data.avatar ? form.data.avatar.name : 'Upload avatar'}
+                                    </span>
                                     <input
                                         type="file"
                                         accept="image/png,image/jpeg,image/webp,image/gif"
@@ -335,9 +404,19 @@ export default function ProfileShow({
                                         onChange={(e) => form.setData('avatar', e.target.files?.[0] ?? null)}
                                     />
                                 </label>
-                                <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--border)] p-3 text-xs text-[var(--text-muted)] hover:border-[#1D9BF0]">
-                                    <Camera className="h-5 w-5" />
-                                    <span>{form.data.banner ? form.data.banner.name : 'Upload banner'}</span>
+                                <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border)] p-3 text-xs text-[var(--text-muted)] hover:border-[#1D9BF0]">
+                                    {bannerPreview ? (
+                                        <img
+                                            src={bannerPreview}
+                                            alt="Banner preview"
+                                            className="h-12 w-full rounded-lg object-cover"
+                                        />
+                                    ) : (
+                                        <Camera className="h-5 w-5" />
+                                    )}
+                                    <span className="max-w-full truncate">
+                                        {form.data.banner ? form.data.banner.name : 'Upload banner'}
+                                    </span>
                                     <input
                                         type="file"
                                         accept="image/png,image/jpeg,image/webp,image/gif"

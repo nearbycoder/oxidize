@@ -13,8 +13,7 @@ use crate::models::{Block, Mute, SocialAccount, ThemeMode, User};
 pub struct CreateTokenInput {
     #[validate(required, max_length(100))]
     pub name: String,
-    #[serde(default)]
-    pub abilities: String,
+    pub abilities: Option<String>,
 }
 
 #[laravel::input]
@@ -82,11 +81,8 @@ pub async fn store_token(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<CreateTokenInput>,
 ) -> laravel::Result<Redirect> {
-    let abilities = if input.abilities.trim().is_empty() {
-        "*"
-    } else {
-        input.abilities.trim()
-    };
+    let raw_abilities = input.abilities.as_deref().unwrap_or("").trim();
+    let abilities = if raw_abilities.is_empty() { "*" } else { raw_abilities };
     let created = tokens::create_token(&user, &input.name, Some(abilities)).await?;
 
     inertia::flash("new_token", created.plaintext)?;

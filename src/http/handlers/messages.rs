@@ -16,9 +16,8 @@ pub struct StartConversationInput {
 #[laravel::input]
 #[validate(authenticated)]
 pub struct SendMessageInput {
-    #[serde(default)]
     #[validate(max_length(2000))]
-    pub body: String,
+    pub body: Option<String>,
     #[validate(image, max_kilobytes(10240))]
     pub media: Option<UploadedFile>,
     pub gif_url: Option<String>,
@@ -96,6 +95,13 @@ pub async fn store(
         (None, None)
     };
 
-    messages::send_message(&user, conversation, &input.body, media_url, media_kind).await?;
+    messages::send_message(
+        &user,
+        conversation,
+        input.body.as_deref().unwrap_or(""),
+        media_url,
+        media_kind,
+    )
+    .await?;
     Ok(Redirect::back())
 }

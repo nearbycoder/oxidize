@@ -177,3 +177,51 @@ async fn built_in_gifs_serve_from_memory_with_immutable_cache_headers(app: Appli
 
     Ok(())
 }
+
+#[laravel::test]
+async fn users_can_upload_profile_avatar_with_blank_optional_fields(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("public")?;
+    let user = User::factory().create().await?;
+
+    // Simulates a newly registered user uploading an avatar while bio/location/website are blank.
+    app.post("/profile")
+        .acting_as(&user)
+        .form(json!({
+            "name": "Fresh User",
+            "bio": "",
+            "location": "",
+            "website": "",
+            "is_protected": "0"
+        }))
+        .attach("avatar", Attachment::from_data(TINY_GIF_BYTES, "avatar.gif"))
+        .await
+        .assert_redirect();
+
+    let updated = User::find_or_fail(user.id).await?;
+    assert_eq!(updated.name, "Fresh User");
+    let avatar_url = updated.avatar_url.expect("avatar_url should be stored");
+    assert!(avatar_url.starts_with("/storage/avatars/"));
+
+    let rel_path = avatar_url.trim_start_matches("/storage/");
+    disk.assert_exists(rel_path).await;
+
+    // Also confirm image-only post submission works when body is blank.
+    let media_resp = app
+        .post("/media")
+        .acting_as(&user)
+        .form(json!({ "alt_text": "" }))
+        .attach("file", Attachment::from_data(TINY_GIF_BYTES, "only.gif"))
+        .await;
+    let media_id = media_resp.assert_ok().json()["media"]["id"].as_i64().unwrap();
+
+    app.post("/posts")
+        .acting_as(&user)
+        .json(json!({
+            "body": "",
+            "media_ids": [media_id]
+        }))
+        .await
+        .assert_redirect();
+
+    Ok(())
+}

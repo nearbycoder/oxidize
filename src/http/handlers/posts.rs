@@ -9,8 +9,7 @@ use crate::models::{Post, PostPolicy, PostStatus, ReplyPolicy, User};
 
 #[laravel::input]
 pub struct ThreadItemInput {
-    #[serde(default)]
-    pub body: String,
+    pub body: Option<String>,
     #[serde(default)]
     pub media_ids: Vec<i64>,
     #[serde(default)]
@@ -23,8 +22,7 @@ pub struct ThreadItemInput {
 #[laravel::input]
 #[validate(authenticated)]
 pub struct StorePostInput {
-    #[serde(default)]
-    pub body: String,
+    pub body: Option<String>,
     pub reply_to_id: Option<i64>,
     pub quote_of_id: Option<i64>,
     #[serde(default)]
@@ -124,12 +122,13 @@ pub async fn store(
     Valid(input): Valid<StorePostInput>,
 ) -> laravel::Result<Redirect> {
     let scheduled_at = parse_optional_timestamp(input.scheduled_at.as_deref())?;
+    let body = input.body.unwrap_or_default();
 
     if !input.thread.is_empty() {
         let mut items = Vec::with_capacity(input.thread.len() + 1);
-        if !input.body.trim().is_empty() || !input.media_ids.is_empty() || input.quote_of_id.is_some() {
+        if !body.trim().is_empty() || !input.media_ids.is_empty() || input.quote_of_id.is_some() {
             items.push(posts::CreatePostParams {
-                body: input.body,
+                body,
                 reply_to_id: input.reply_to_id,
                 quote_of_id: input.quote_of_id,
                 media_ids: input.media_ids,
@@ -142,11 +141,12 @@ pub async fn store(
         }
 
         for item in input.thread {
-            if item.body.trim().is_empty() && item.media_ids.is_empty() {
+            let item_body = item.body.unwrap_or_default();
+            if item_body.trim().is_empty() && item.media_ids.is_empty() {
                 continue;
             }
             items.push(posts::CreatePostParams {
-                body: item.body,
+                body: item_body,
                 reply_to_id: None,
                 quote_of_id: None,
                 media_ids: item.media_ids,
@@ -174,7 +174,7 @@ pub async fn store(
     let created = posts::create_post(
         &user,
         posts::CreatePostParams {
-            body: input.body,
+            body,
             reply_to_id: input.reply_to_id,
             quote_of_id: input.quote_of_id,
             media_ids: input.media_ids,

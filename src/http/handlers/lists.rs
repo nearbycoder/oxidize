@@ -10,9 +10,8 @@ use crate::models::{User, UserList, UserListMember, UserListPolicy};
 pub struct StoreListInput {
     #[validate(required, max_length(100))]
     pub name: String,
-    #[serde(default)]
     #[validate(max_length(255))]
-    pub description: String,
+    pub description: Option<String>,
     #[serde(default)]
     pub is_private: bool,
 }
@@ -95,7 +94,13 @@ pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<StoreListInput>,
 ) -> laravel::Result<Redirect> {
-    let list = lists::create_list(&user, &input.name, &input.description, input.is_private).await?;
+    let list = lists::create_list(
+        &user,
+        &input.name,
+        input.description.as_deref().unwrap_or(""),
+        input.is_private,
+    )
+    .await?;
     inertia::flash("toast", format!("Created list \"{}\".", list.name))?;
     Ok(redirect!(show, &list))
 }
