@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1.7
-
 # Stage 1: Build Inertia + React + Tailwind v4 frontend assets with Vite Plus
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /app
