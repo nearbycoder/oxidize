@@ -83,6 +83,12 @@ export default function MessagesIndex({
         if (!active_conversation_id) return;
         if (!form.data.body.trim() && !form.data.media && !form.data.gif_url) return;
 
+        form.transform((data) => {
+            const payload: Record<string, string | File> = { body: data.body };
+            if (data.media) payload.media = data.media;
+            if (data.gif_url) payload.gif_url = data.gif_url;
+            return payload;
+        });
         form.post(`/messages/${active_conversation_id}`, {
             forceFormData: true,
             preserveScroll: true,
@@ -103,8 +109,8 @@ export default function MessagesIndex({
 
     return (
         <AppLayout hideRightSidebar>
-            <div className="grid h-screen grid-cols-1 md:grid-cols-[320px_1fr]">
-                <section className="flex flex-col border-r border-[var(--border)]">
+            <div className="grid h-[calc(100dvh-4rem)] grid-cols-1 overflow-hidden sm:h-dvh md:grid-cols-[320px_1fr]">
+                <section className="flex min-h-0 flex-col border-r border-[var(--border)]">
                     <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3.5">
                         <h1 className="text-xl font-black">Messages</h1>
                         <button
@@ -177,7 +183,7 @@ export default function MessagesIndex({
                     </div>
                 </section>
 
-                <section className="flex h-full flex-col overflow-hidden">
+                <section className="flex min-h-0 flex-col overflow-hidden">
                     {active_peer && active_conversation_id ? (
                         <>
                             <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">

@@ -45,13 +45,18 @@ pub async fn index(auth: Auth<User>) -> laravel::Result<Page> {
         .get()
         .await?;
 
+    let (trends, suggestions) = tokio::try_join!(
+        social_graph::trending_hashtags_shared(6),
+        social_graph::who_to_follow_shared(viewer_id, 4),
+    )?;
+
     Ok(inertia::render(
         "Lists/Index",
         props! {
             own_lists,
             public_lists,
-            trends => inertia::defer(async || social_graph::trending_hashtags(6).await),
-            suggestions => inertia::defer(async move || social_graph::who_to_follow(viewer_id, 4).await),
+            trends,
+            suggestions,
         },
     ))
 }

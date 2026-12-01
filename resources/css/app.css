@@ -45,6 +45,10 @@
     --x-blue: #1d9bf0;
 }
 
+html {
+    scrollbar-gutter: stable;
+}
+
 html,
 body {
     background-color: var(--bg);

@@ -5,9 +5,22 @@ import { formatCompact } from '../lib/format';
 import type { SharedProps, TrendingTag, UserCard } from '../types';
 import { Avatar, VerifiedBadge } from './Avatar';
 
+let cachedTrends: TrendingTag[] | undefined;
+let cachedSuggestions: UserCard[] | undefined;
+
 export function RightSidebar({ trends, suggestions }: { trends?: TrendingTag[]; suggestions?: UserCard[] }) {
     const { auth } = usePage<SharedProps>().props;
     const [searchText, setSearchText] = useState('');
+
+    if (trends !== undefined) {
+        cachedTrends = trends;
+    }
+    if (suggestions !== undefined) {
+        cachedSuggestions = suggestions;
+    }
+
+    const activeTrends = trends ?? cachedTrends;
+    const activeSuggestions = suggestions ?? cachedSuggestions;
 
     function submitSearch(e: React.FormEvent) {
         e.preventDefault();
@@ -50,18 +63,18 @@ export function RightSidebar({ trends, suggestions }: { trends?: TrendingTag[]; 
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
                 <h2 className="text-lg font-extrabold tracking-tight">What&apos;s happening</h2>
                 <div className="mt-3 flex flex-col gap-3">
-                    {trends === undefined ? (
+                    {activeTrends === undefined ? (
                         <div className="flex flex-col gap-2.5">
                             {[1, 2, 3, 4].map((i) => (
                                 <div key={i} className="h-10 animate-pulse rounded-lg bg-[var(--bg-hover)]" />
                             ))}
                         </div>
-                    ) : trends.length === 0 ? (
+                    ) : activeTrends.length === 0 ? (
                         <p className="text-xs text-[var(--text-muted)]">
                             Post with #hashtags to spark trending topics!
                         </p>
                     ) : (
-                        trends.slice(0, 6).map((item) => (
+                        activeTrends.slice(0, 6).map((item) => (
                             <Link
                                 key={item.tag}
                                 href={`/hashtag/${encodeURIComponent(item.tag)}`}
@@ -84,16 +97,16 @@ export function RightSidebar({ trends, suggestions }: { trends?: TrendingTag[]; 
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
                 <h2 className="text-lg font-extrabold tracking-tight">Who to follow</h2>
                 <div className="mt-3 flex flex-col gap-3">
-                    {suggestions === undefined ? (
+                    {activeSuggestions === undefined ? (
                         <div className="flex flex-col gap-2.5">
                             {[1, 2, 3].map((i) => (
                                 <div key={i} className="h-11 animate-pulse rounded-lg bg-[var(--bg-hover)]" />
                             ))}
                         </div>
-                    ) : suggestions.length === 0 ? (
+                    ) : activeSuggestions.length === 0 ? (
                         <p className="text-xs text-[var(--text-muted)]">No suggestions right now.</p>
                     ) : (
-                        suggestions.map((person) => (
+                        activeSuggestions.map((person) => (
                             <div key={person.id} className="flex items-center justify-between gap-2.5">
                                 <Link
                                     href={`/@${person.handle}`}

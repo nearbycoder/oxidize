@@ -105,14 +105,19 @@ pub async fn show(mut post: Post, auth: Auth<User>, request: Request) -> laravel
     let ancestors_view = posts::hydrate_posts(ancestors, viewer_id).await?;
     let replies_view = posts::hydrate_posts(replies_raw, viewer_id).await?;
 
+    let (trends, suggestions) = tokio::try_join!(
+        social_graph::trending_hashtags_shared(6),
+        social_graph::who_to_follow_shared(viewer_id, 4),
+    )?;
+
     Ok(inertia::render(
         "Posts/Show",
         props! {
             post => post_view,
             ancestors => ancestors_view,
             replies => replies_view,
-            trends => inertia::defer(async || social_graph::trending_hashtags(6).await),
-            suggestions => inertia::defer(async move || social_graph::who_to_follow(viewer_id, 4).await),
+            trends,
+            suggestions,
         },
     ))
 }

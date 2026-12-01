@@ -94,14 +94,18 @@ pub async fn index(
         .collect();
 
     let viewer_id = user.id;
+    let (trends, suggestions) = tokio::try_join!(
+        social_graph::trending_hashtags_shared(6),
+        social_graph::who_to_follow_shared(Some(viewer_id), 4),
+    )?;
 
     Ok(inertia::render(
         "Notifications",
         props! {
             tab,
             notifications,
-            trends => inertia::defer(async || social_graph::trending_hashtags(6).await),
-            suggestions => inertia::defer(async move || social_graph::who_to_follow(Some(viewer_id), 4).await),
+            trends,
+            suggestions,
         },
     ))
 }

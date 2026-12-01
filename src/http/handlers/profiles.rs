@@ -97,6 +97,11 @@ pub async fn show(
         )
     };
 
+    let (trends, suggestions) = tokio::try_join!(
+        social_graph::trending_hashtags_shared(6),
+        social_graph::who_to_follow_shared(viewer_id, 4),
+    )?;
+
     Ok(inertia::render(
         "Profile/Show",
         props! {
@@ -106,8 +111,8 @@ pub async fn show(
             posts => cached.posts.clone(),
             blocked => cached.blocked,
             analytics => cached.analytics.clone(),
-            trends => inertia::defer(async || social_graph::trending_hashtags_shared(6).await),
-            suggestions => inertia::defer(async move || social_graph::who_to_follow_shared(viewer_id, 4).await),
+            trends,
+            suggestions,
         },
     ))
 }

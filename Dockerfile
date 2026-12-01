@@ -18,15 +18,43 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config \
     libssl-dev \
+    util-linux \
     && rm -rf /var/lib/apt/lists/*
 
-COPY Cargo.toml Cargo.lock build.rs rust-toolchain.toml ./
+# Throttle Rust compilation to 2 cores at lowest CPU/IO priority so Coolify builds
+# never saturate co-hosted apps (~25-30% peak CPU on an 8-vCPU host).
+ENV CARGO_BUILD_JOBS=2 \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 \
+    RAYON_NUM_THREADS=2
+
+# Pre-compile and cache third-party dependencies in a separate Docker layer so
+# normal app code deploys only recompile `oxidize` (~30-60s instead of ~8-10m).
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+RUN mkdir -p src && \
+    printf 'pub fn _deps_cache() {}\n' > src/lib.rs && \
+    printf 'fn main() {}\n' > src/main.rs && \
+    if ionice -c 2 -n 7 true 2>/dev/null; then \
+        ionice -c 2 -n 7 nice -n 19 cargo build --release --locked; \
+    else \
+        nice -n 19 cargo build --release --locked; \
+    fi && \
+    rm -rf src \
+        target/release/.fingerprint/oxidize-* \
+        target/release/.fingerprint/app-* \
+        target/release/libapp.* \
+        target/release/oxidize* \
+        target/release/deps/libapp-* \
+        target/release/deps/oxidize-*
+
+COPY build.rs ./
 COPY database ./database
 COPY src ./src
 
-# Keep ThinLTO + strip from Cargo.toml while parallelizing codegen units for faster, lower-RAM container builds.
-ENV CARGO_PROFILE_RELEASE_CODEGEN_UNITS=8
-RUN cargo build --release --locked
+RUN if ionice -c 2 -n 7 true 2>/dev/null; then \
+        ionice -c 2 -n 7 nice -n 19 cargo build --release --locked; \
+    else \
+        nice -n 19 cargo build --release --locked; \
+    fi
 
 # Stage 3: Ultra-slim production runtime for Coolify
 FROM debian:bookworm-slim AS runtime

@@ -157,7 +157,7 @@ export function AppLayout({
     ];
 
     return (
-        <div className="mx-auto flex min-h-screen max-w-[1280px] justify-center">
+        <div className="mx-auto flex min-h-screen w-full max-w-[1210px] justify-center sm:justify-start">
             <header className="sticky top-0 hidden h-screen w-[72px] shrink-0 flex-col justify-between px-2 py-3 sm:flex lg:w-[260px] lg:px-3">
                 <div className="flex flex-col items-center gap-1 lg:items-stretch">
                     <Link
@@ -247,7 +247,7 @@ export function AppLayout({
 
             <main
                 className={`min-h-screen w-full border-x border-[var(--border)] pb-16 sm:pb-0 ${
-                    hideRightSidebar ? 'max-w-[920px]' : 'max-w-[600px]'
+                    hideRightSidebar ? 'flex-1 max-w-[950px]' : 'max-w-[600px]'
                 }`}
             >
                 {children}

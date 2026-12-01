@@ -45,6 +45,11 @@ pub async fn index(auth: Auth<User>, Query(query): Query<TimelineQuery>) -> lara
         None => 280,
     };
 
+    let (trends, suggestions) = tokio::try_join!(
+        social_graph::trending_hashtags_shared(8),
+        social_graph::who_to_follow_shared(viewer_id, 4),
+    )?;
+
     Ok(inertia::render(
         "Home",
         props! {
@@ -52,8 +57,8 @@ pub async fn index(auth: Auth<User>, Query(query): Query<TimelineQuery>) -> lara
             posts,
             scheduled_count,
             max_chars,
-            trends => inertia::defer(async || social_graph::trending_hashtags_shared(8).await),
-            suggestions => inertia::defer(async move || social_graph::who_to_follow_shared(viewer_id, 4).await),
+            trends,
+            suggestions,
         },
     ))
 }
