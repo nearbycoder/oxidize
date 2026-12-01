@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+target/
+node_modules/
+public/build/
+bootstrap/ssr/
+storage/app/*.sqlite*
+storage/app/public/*
+storage/app/private/*
+storage/logs/*

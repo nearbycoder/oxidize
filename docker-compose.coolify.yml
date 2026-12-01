@@ -1,0 +1,122 @@
+# Coolify Docker Compose stack for Oxidize (Laravel for Rust)
+# Deploy directly in Coolify as a Docker Compose resource, OR deploy just the Dockerfile
+# for a single-container SQLite setup.
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        environment:
+            APP_NAME: ${APP_NAME:-Oxidize}
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_KEY: ${APP_KEY}
+            APP_URL: ${SERVICE_URL_APP:-http://localhost:8000}
+            TRUSTED_PROXIES: '*'
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: 8000
+
+            DB_CONNECTION: postgres
+            DATABASE_URL: postgres://${POSTGRES_USER:-oxidize}:${POSTGRES_PASSWORD:-oxidize_secret}@postgres:5432/${POSTGRES_DB:-oxidize}
+
+            REDIS_URL: redis://redis:6379
+            CACHE_STORE: redis
+            QUEUE_CONNECTION: redis
+            SESSION_DRIVER: database
+            WORKFLOW_STORE: database
+            FEATURE_STORE: database
+            SEARCH_ENGINE: database
+
+            BROADCAST_CONNECTION: reverb
+            REVERB_APP_ID: ${REVERB_APP_ID:-oxidize}
+            REVERB_APP_KEY: ${REVERB_APP_KEY:-oxidize-public-key}
+            REVERB_APP_SECRET: ${REVERB_APP_SECRET:-oxidize-super-secret}
+            REVERB_HOST: reverb
+            REVERB_PORT: 8080
+            REVERB_SCHEME: http
+
+            MEDIA_DISK: ${MEDIA_DISK:-public}
+            AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+            AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+            AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+            AWS_BUCKET: ${AWS_BUCKET:-}
+            AWS_ENDPOINT: ${AWS_ENDPOINT:-}
+            AWS_URL: ${AWS_URL:-}
+            AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT:-true}
+
+            GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+            GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+            GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+            GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+            MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+            MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+            DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+            DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+
+            TENOR_API_KEY: ${TENOR_API_KEY:-}
+            GIPHY_API_KEY: ${GIPHY_API_KEY:-}
+            SEED_DEMO: ${SEED_DEMO:-true}
+            RUN_QUEUE_WORKER: 'true'
+            RUN_SCHEDULER: 'true'
+        volumes:
+            - oxidize_storage:/app/storage
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:8000/up']
+            interval: 30s
+            timeout: 5s
+            retries: 3
+
+    reverb:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        restart: unless-stopped
+        entrypoint: ['/app/oxidize', 'reverb:start', '--host', '0.0.0.0', '--port', '8080']
+        environment:
+            APP_ENV: production
+            APP_KEY: ${APP_KEY}
+            DB_CONNECTION: postgres
+            DATABASE_URL: postgres://${POSTGRES_USER:-oxidize}:${POSTGRES_PASSWORD:-oxidize_secret}@postgres:5432/${POSTGRES_DB:-oxidize}
+            REVERB_APP_ID: ${REVERB_APP_ID:-oxidize}
+            REVERB_APP_KEY: ${REVERB_APP_KEY:-oxidize-public-key}
+            REVERB_APP_SECRET: ${REVERB_APP_SECRET:-oxidize-super-secret}
+            REVERB_SERVER_HOST: 0.0.0.0
+            REVERB_SERVER_PORT: 8080
+
+    postgres:
+        image: postgres:17-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER:-oxidize}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oxidize_secret}
+            POSTGRES_DB: ${POSTGRES_DB:-oxidize}
+        volumes:
+            - oxidize_pgdata:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-oxidize} -d ${POSTGRES_DB:-oxidize}']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    redis:
+        image: redis:7-alpine
+        restart: unless-stopped
+        volumes:
+            - oxidize_redis:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+volumes:
+    oxidize_storage:
+    oxidize_pgdata:
+    oxidize_redis:
