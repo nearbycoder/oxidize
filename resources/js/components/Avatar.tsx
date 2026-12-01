@@ -36,7 +36,7 @@ export function Avatar({
         sm: 'h-8 w-8 text-xs',
         md: 'h-10 w-10 text-sm',
         lg: 'h-12 w-12 text-base',
-        xl: 'h-28 w-28 text-3xl',
+        xl: 'h-20 w-20 text-2xl sm:h-28 sm:w-28 sm:text-3xl',
     }[size];
 
     const initials = name

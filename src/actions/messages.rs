@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use laravel::model::{create, update};
 use laravel::time::Timestamp;
@@ -7,7 +7,37 @@ use serde::{Deserialize, Serialize};
 use crate::actions::posts::AuthorSummary;
 use crate::actions::social_graph;
 use crate::events::DirectMessageCreated;
-use crate::models::{Conversation, DirectMessage, NotificationKind, User};
+use crate::models::{Block, Conversation, DirectMessage, Follow, NotificationKind, User, VerifiedKind};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DmRelation {
+    Mutual,
+    Following,
+    Follower,
+    Other,
+}
+
+impl DmRelation {
+    fn rank(self) -> u8 {
+        match self {
+            Self::Mutual => 0,
+            Self::Following => 1,
+            Self::Follower => 2,
+            Self::Other => 3,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct DmRecipient {
+    pub id: i64,
+    pub name: String,
+    pub handle: String,
+    pub avatar_url: Option<String>,
+    pub verified_kind: VerifiedKind,
+    pub relation: DmRelation,
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ConversationSummary {
@@ -264,4 +294,146 @@ pub async fn unread_dm_count(user_id: i64) -> laravel::Result<i64> {
         .await?;
 
     Ok(count as i64)
+}
+
+async fn load_dm_graph(user_id: i64) -> laravel::Result<(HashSet<i64>, HashSet<i64>, HashSet<i64>)> {
+    let (following, followers, blocked_by_me, blocked_me) = Box::pin(async {
+        tokio::try_join!(
+            async {
+                Follow::query()
+                    .filter(Follow::follower_id.eq(user_id))
+                    .pluck(Follow::followed_id)
+                    .await
+            },
+            async {
+                Follow::query()
+                    .filter(Follow::followed_id.eq(user_id))
+                    .pluck(Follow::follower_id)
+                    .await
+            },
+            async {
+                Block::query()
+                    .filter(Block::blocker_id.eq(user_id))
+                    .pluck(Block::blocked_id)
+                    .await
+            },
+            async {
+                Block::query()
+                    .filter(Block::blocked_id.eq(user_id))
+                    .pluck(Block::blocker_id)
+                    .await
+            },
+        )
+    })
+    .await?;
+
+    let following_set: HashSet<i64> = following.into_iter().collect();
+    let follower_set: HashSet<i64> = followers.into_iter().collect();
+    let mut blocked_set: HashSet<i64> = blocked_by_me.into_iter().collect();
+    blocked_set.extend(blocked_me);
+
+    Ok((following_set, follower_set, blocked_set))
+}
+
+fn classify_relation(user_id: i64, following: &HashSet<i64>, followers: &HashSet<i64>) -> DmRelation {
+    match (following.contains(&user_id), followers.contains(&user_id)) {
+        (true, true) => DmRelation::Mutual,
+        (true, false) => DmRelation::Following,
+        (false, true) => DmRelation::Follower,
+        (false, false) => DmRelation::Other,
+    }
+}
+
+fn to_recipient(user: User, following: &HashSet<i64>, followers: &HashSet<i64>) -> DmRecipient {
+    let relation = classify_relation(user.id, following, followers);
+    DmRecipient {
+        id: user.id,
+        name: user.name,
+        handle: user.handle,
+        avatar_url: user.avatar_url,
+        verified_kind: user.verified_kind,
+        relation,
+    }
+}
+
+pub async fn list_dm_contacts(user_id: i64, limit: usize) -> laravel::Result<Vec<DmRecipient>> {
+    let (following, followers, blocked) = load_dm_graph(user_id).await?;
+
+    let contact_ids: Vec<i64> = following
+        .iter()
+        .chain(followers.iter())
+        .copied()
+        .filter(|id| *id != user_id && !blocked.contains(id))
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect();
+
+    if contact_ids.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let users = User::query()
+        .filter(User::id.is_in(contact_ids))
+        .order_by(User::followers_count.desc())
+        .order_by(User::id.asc())
+        .limit(limit as u64)
+        .get()
+        .await?;
+
+    let mut recipients: Vec<DmRecipient> = users
+        .into_iter()
+        .map(|u| to_recipient(u, &following, &followers))
+        .collect();
+
+    recipients.sort_by(|a, b| {
+        a.relation
+            .rank()
+            .cmp(&b.relation.rank())
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+            .then_with(|| a.handle.to_lowercase().cmp(&b.handle.to_lowercase()))
+    });
+
+    Ok(recipients)
+}
+
+pub async fn search_dm_recipients(user_id: i64, query: &str, limit: usize) -> laravel::Result<Vec<DmRecipient>> {
+    let clean = query.trim().trim_start_matches('@');
+    if clean.is_empty() {
+        return list_dm_contacts(user_id, limit).await;
+    }
+
+    let (following, followers, blocked) = load_dm_graph(user_id).await?;
+    let mut exclude: Vec<i64> = blocked.into_iter().collect();
+    exclude.push(user_id);
+
+    let users = User::query()
+        .filter((User::handle.contains(clean) | User::name.contains(clean)) & User::id.is_not_in(exclude))
+        .order_by(User::followers_count.desc())
+        .order_by(User::id.asc())
+        .limit((limit * 2) as u64)
+        .get()
+        .await?;
+
+    let clean_lower = clean.to_lowercase();
+    let mut recipients: Vec<DmRecipient> = users
+        .into_iter()
+        .map(|u| to_recipient(u, &following, &followers))
+        .collect();
+
+    recipients.sort_by(|a, b| {
+        let a_exact = a.handle.eq_ignore_ascii_case(clean);
+        let b_exact = b.handle.eq_ignore_ascii_case(clean);
+        let a_prefix = a.handle.to_lowercase().starts_with(&clean_lower);
+        let b_prefix = b.handle.to_lowercase().starts_with(&clean_lower);
+
+        b_exact
+            .cmp(&a_exact)
+            .then_with(|| a.relation.rank().cmp(&b.relation.rank()))
+            .then_with(|| b_prefix.cmp(&a_prefix))
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+            .then_with(|| a.handle.to_lowercase().cmp(&b.handle.to_lowercase()))
+    });
+
+    recipients.truncate(limit);
+    Ok(recipients)
 }

@@ -150,7 +150,7 @@ export default function ProfileShow({
                 </div>
             </div>
 
-            <div className="relative z-0 h-44 w-full overflow-hidden bg-gradient-to-r from-[#F53003]/40 via-zinc-900 to-[#1D9BF0]/40">
+            <div className="relative z-0 h-32 w-full overflow-hidden bg-gradient-to-r from-[#F53003]/40 via-zinc-900 to-[#1D9BF0]/40 sm:h-44">
                 {profile.banner_url && (
                     <img
                         src={profile.banner_url}
@@ -161,7 +161,7 @@ export default function ProfileShow({
             </div>
 
             <div className="px-4 pb-4">
-                <div className="relative z-10 -mt-14 flex items-end justify-between gap-2">
+                <div className="relative z-10 -mt-10 flex items-end justify-between gap-2 sm:-mt-14">
                     <div className="rounded-full border-4 border-[var(--bg)] bg-[var(--bg)] shadow-lg">
                         <Avatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar_url} size="xl" />
                     </div>
@@ -348,14 +348,14 @@ export default function ProfileShow({
             {editOpen && (
                 <div
                     onClick={() => setEditOpen(false)}
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-4"
                 >
                     <form
                         onSubmit={saveProfile}
                         onClick={(e) => e.stopPropagation()}
-                        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)] shadow-2xl"
+                        className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)] shadow-2xl"
                     >
-                        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+                        <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-4 py-3">
                             <div className="flex items-center gap-3">
                                 <button
                                     type="button"
@@ -375,7 +375,7 @@ export default function ProfileShow({
                             </button>
                         </div>
 
-                        <div className="flex flex-col gap-3.5 p-4">
+                        <div className="flex flex-1 flex-col gap-3.5 overflow-y-auto p-4">
                             {Object.keys(form.errors).length > 0 && (
                                 <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-400">
                                     {Object.entries(form.errors).map(([field, msg]) => (
@@ -432,7 +432,7 @@ export default function ProfileShow({
                                     type="text"
                                     value={form.data.name}
                                     onChange={(e) => form.setData('name', e.target.value)}
-                                    className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#1D9BF0]"
+                                    className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                                 />
                             </div>
 
@@ -442,18 +442,18 @@ export default function ProfileShow({
                                     rows={3}
                                     value={form.data.bio}
                                     onChange={(e) => form.setData('bio', e.target.value)}
-                                    className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#1D9BF0]"
+                                    className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div>
                                     <label className="text-xs text-[var(--text-muted)]">Location</label>
                                     <input
                                         type="text"
                                         value={form.data.location}
                                         onChange={(e) => form.setData('location', e.target.value)}
-                                        className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#1D9BF0]"
+                                        className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                                     />
                                 </div>
                                 <div>
@@ -462,7 +462,7 @@ export default function ProfileShow({
                                         type="text"
                                         value={form.data.website}
                                         onChange={(e) => form.setData('website', e.target.value)}
-                                        className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#1D9BF0]"
+                                        className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                                     />
                                 </div>
                             </div>

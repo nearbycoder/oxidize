@@ -23,8 +23,8 @@ export default function Login({ providers }: { providers: string[] }) {
     }
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] px-4 py-12">
-            <div className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-8 shadow-2xl">
+        <div className="flex min-h-dvh flex-col items-center justify-center bg-[var(--bg)] px-4 py-8 sm:py-12">
+            <div className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-2xl sm:p-8">
                 <Link href="/" className="mx-auto flex w-fit items-center gap-2.5">
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F53003] to-[#FF7A45] text-white">
                         <Flame className="h-6 w-6" />
@@ -73,7 +73,7 @@ export default function Login({ providers }: { providers: string[] }) {
                             value={form.data.identifier}
                             onChange={(e) => form.setData('identifier', e.target.value)}
                             placeholder="ferris or ferris@oxidize.dev"
-                            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[#1D9BF0]"
+                            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                         />
                         {form.errors.identifier && (
                             <p className="mt-1 text-xs text-rose-400">{form.errors.identifier}</p>
@@ -87,7 +87,7 @@ export default function Login({ providers }: { providers: string[] }) {
                             required
                             value={form.data.password}
                             onChange={(e) => form.setData('password', e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-sm outline-none focus:border-[#1D9BF0]"
+                            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                         />
                     </div>
 

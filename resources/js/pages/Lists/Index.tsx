@@ -61,14 +61,14 @@ export default function ListsIndex({
                         onChange={(e) => form.setData('name', e.target.value)}
                         placeholder="List name (e.g. Rust Core Team)"
                         required
-                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none focus:border-[#1D9BF0]"
+                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                     />
                     <input
                         type="text"
                         value={form.data.description}
                         onChange={(e) => form.setData('description', e.target.value)}
                         placeholder="Short description..."
-                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none focus:border-[#1D9BF0]"
+                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                     />
                     <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                         <input

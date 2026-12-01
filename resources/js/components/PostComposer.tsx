@@ -1,7 +1,9 @@
 import { router, usePage } from '@inertiajs/react';
 import {
+    AtSign,
     BarChart2,
     CalendarClock,
+    Clock,
     EyeOff,
     Film,
     Globe2,
@@ -10,15 +12,46 @@ import {
     Smile,
     Sparkles,
     Trash2,
+    UserCheck,
     X,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { getXsrfToken } from '../lib/format';
 import type { GifResult, MediaView, PostView, ReplyPolicy, SharedProps } from '../types';
 import { Avatar } from './Avatar';
+import { CustomSelect, type CustomSelectOption } from './CustomSelect';
 import { GifPickerModal } from './GifPickerModal';
 
 const QUICK_EMOJIS = ['🔥', '🦀', '🚀', '✨', '😂', '❤️', '👀', '💯', '⚡', '🎉', '🙏', '🤯'];
+
+const POLL_DURATION_OPTIONS: CustomSelectOption<number>[] = [
+    { value: 60, label: '1 hour' },
+    { value: 360, label: '6 hours' },
+    { value: 1440, label: '1 day' },
+    { value: 4320, label: '3 days' },
+    { value: 10080, label: '7 days' },
+];
+
+const REPLY_POLICY_OPTIONS: CustomSelectOption<ReplyPolicy>[] = [
+    {
+        value: 'everyone',
+        label: 'Everyone can reply',
+        description: 'Anyone on Oxidize can reply',
+        icon: <Globe2 className="h-3.5 w-3.5" />,
+    },
+    {
+        value: 'following',
+        label: 'People you follow',
+        description: 'Only accounts you follow can reply',
+        icon: <UserCheck className="h-3.5 w-3.5" />,
+    },
+    {
+        value: 'mentioned',
+        label: 'Only mentioned',
+        description: 'Only @accounts mentioned can reply',
+        icon: <AtSign className="h-3.5 w-3.5" />,
+    },
+];
 
 interface DraftItem {
     body: string;
@@ -206,7 +239,7 @@ export function PostComposer({
     return (
         <form
             onSubmit={handleSubmit}
-            className={`border-b border-[var(--border)] ${compact ? 'px-4 py-3' : 'px-4 py-3.5'}`}
+            className={`border-b border-[var(--border)] ${compact ? 'px-3.5 py-3 sm:px-4' : 'px-3.5 py-3.5 sm:px-4'}`}
         >
             <input
                 ref={fileInputRef}
@@ -317,7 +350,7 @@ export function PostComposer({
                                                     prev.map((v, i) => (i === idx ? e.target.value : v)),
                                                 )
                                             }
-                                            className="flex-1 rounded-lg border border-[var(--border)] bg-transparent px-3 py-1.5 text-sm outline-none focus:border-[#1D9BF0]"
+                                            className="flex-1 rounded-lg border border-[var(--border)] bg-transparent px-3 py-1.5 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                                         />
                                         {pollOptions.length > 2 && (
                                             <button
@@ -345,17 +378,16 @@ export function PostComposer({
                                 ) : (
                                     <span />
                                 )}
-                                <select
+                                <CustomSelect
                                     value={pollDuration}
-                                    onChange={(e) => setPollDuration(Number(e.target.value))}
-                                    className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs outline-none"
-                                >
-                                    <option value={60}>1 hour</option>
-                                    <option value={360}>6 hours</option>
-                                    <option value={1440}>1 day</option>
-                                    <option value={4320}>3 days</option>
-                                    <option value={10080}>7 days</option>
-                                </select>
+                                    onChange={setPollDuration}
+                                    options={POLL_DURATION_OPTIONS}
+                                    label="Poll duration"
+                                    leadingIcon={<Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" />}
+                                    variant="field"
+                                    align="right"
+                                    menuWidthClass="min-w-[140px]"
+                                />
                             </div>
                         </div>
                     )}
@@ -371,7 +403,7 @@ export function PostComposer({
                                     type="datetime-local"
                                     value={scheduledAt}
                                     onChange={(e) => setScheduledAt(e.target.value)}
-                                    className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs outline-none"
+                                    className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-base outline-none sm:text-xs"
                                 />
                                 <button
                                     type="button"
@@ -434,7 +466,7 @@ export function PostComposer({
                             }
                             placeholder="Add another post to your thread..."
                             rows={2}
-                            className="w-full resize-none bg-transparent text-sm outline-none placeholder:text-[var(--text-muted)]"
+                            className="w-full resize-none bg-transparent text-base outline-none placeholder:text-[var(--text-muted)] sm:text-sm"
                         />
                         {item.media.length > 0 && (
                             <div className="mt-2 flex flex-wrap gap-2">
@@ -477,8 +509,29 @@ export function PostComposer({
                 </div>
             ))}
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/70 pt-2.5 pl-12">
-                <div className="flex flex-wrap items-center gap-0.5 text-[#1D9BF0]">
+            <div className="mt-2 pl-0 sm:pl-12">
+                <CustomSelect
+                    value={replyPolicy}
+                    onChange={setReplyPolicy}
+                    options={REPLY_POLICY_OPTIONS}
+                    label="Who can reply"
+                    leadingIcon={
+                        replyPolicy === 'everyone' ? (
+                            <Globe2 className="h-3.5 w-3.5" />
+                        ) : replyPolicy === 'following' ? (
+                            <UserCheck className="h-3.5 w-3.5" />
+                        ) : (
+                            <AtSign className="h-3.5 w-3.5" />
+                        )
+                    }
+                    variant="pill"
+                    align="left"
+                    menuWidthClass="w-[260px]"
+                />
+            </div>
+
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--border)]/70 pl-0 pt-2.5 sm:pl-12">
+                <div className="flex items-center gap-0.5 text-[#1D9BF0]">
                     <button
                         type="button"
                         disabled={media.length >= 4 || uploading}
@@ -560,26 +613,9 @@ export function PostComposer({
                             <Plus className="h-[18px] w-[18px]" />
                         </button>
                     )}
-
-                    <select
-                        value={replyPolicy}
-                        onChange={(e) => setReplyPolicy(e.target.value as ReplyPolicy)}
-                        className="ml-1 rounded-full bg-transparent px-2 py-1 text-xs font-medium text-[#1D9BF0] outline-none hover:bg-[#1D9BF0]/10"
-                        title="Who can reply"
-                    >
-                        <option value="everyone" className="bg-zinc-900 text-white">
-                            Everyone can reply
-                        </option>
-                        <option value="following" className="bg-zinc-900 text-white">
-                            People you follow
-                        </option>
-                        <option value="mentioned" className="bg-zinc-900 text-white">
-                            Only mentioned
-                        </option>
-                    </select>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
                     {uploading && (
                         <span className="flex items-center gap-1 text-xs text-[var(--text-muted)]">
                             <Sparkles className="h-3.5 w-3.5 animate-spin" />
@@ -627,17 +663,6 @@ export function PostComposer({
                     </button>
                 </div>
             </div>
-
-            {replyPolicy !== 'everyone' && (
-                <div className="mt-1.5 flex items-center gap-1 pl-12 text-[11px] text-[#1D9BF0]">
-                    <Globe2 className="h-3 w-3" />
-                    <span>
-                        {replyPolicy === 'following'
-                            ? 'Only accounts you follow can reply'
-                            : 'Only accounts you mention can reply'}
-                    </span>
-                </div>
-            )}
 
             <GifPickerModal
                 open={gifPickerFor !== null}

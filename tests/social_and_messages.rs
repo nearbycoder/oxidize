@@ -93,3 +93,130 @@ async fn users_can_follow_search_curate_lists_and_send_direct_messages(app: Appl
 
     Ok(())
 }
+
+#[laravel::test]
+async fn dm_quick_search_lists_following_followers_and_allows_random_handles(app: Application) -> laravel::Result<()> {
+    let viewer = create!(User::factory() {
+        name: "Viewer User",
+        handle: "viewer_dm",
+    })
+    .await?;
+    let mutual = create!(User::factory() {
+        name: "Maya Mutual",
+        handle: "maya_mutual",
+    })
+    .await?;
+    let following_only = create!(User::factory() {
+        name: "Finn Following",
+        handle: "finn_follow",
+    })
+    .await?;
+    let follower_only = create!(User::factory() {
+        name: "Faye Follower",
+        handle: "faye_fan",
+    })
+    .await?;
+    let random_user = create!(User::factory() {
+        name: "Rory Random",
+        handle: "rory_random",
+    })
+    .await?;
+    let blocked_user = create!(User::factory() {
+        name: "Bram Blocked",
+        handle: "bram_blocked",
+    })
+    .await?;
+
+    // Set up mutual, following-only, follower-only, and blocked relationships.
+    app.post(format!("/users/{}/follow", mutual.id))
+        .acting_as(&viewer)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    app.post(format!("/users/{}/follow", viewer.id))
+        .acting_as(&mutual)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    app.post(format!("/users/{}/follow", following_only.id))
+        .acting_as(&viewer)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    app.post(format!("/users/{}/follow", viewer.id))
+        .acting_as(&follower_only)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    app.post(format!("/users/{}/block", blocked_user.id))
+        .acting_as(&viewer)
+        .json(json!({}))
+        .await
+        .assert_redirect();
+
+    // Inbox includes preloaded contacts sorted mutual -> following -> follower, excluding blocked & random.
+    app.get("/messages")
+        .acting_as(&viewer)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Messages/Index")
+        .equals("is_thread_view", false)
+        .has_count("contacts", 3)
+        .equals("contacts.0.handle", "maya_mutual")
+        .equals("contacts.0.relation", "mutual")
+        .equals("contacts.1.handle", "finn_follow")
+        .equals("contacts.1.relation", "following")
+        .equals("contacts.2.handle", "faye_fan")
+        .equals("contacts.2.relation", "follower");
+
+    // Quick-search finds following users by handle or name.
+    app.get("/messages/recipients?q=@finn")
+        .acting_as(&viewer)
+        .await
+        .assert_ok()
+        .assert_json_path("recipients.0.handle", "finn_follow")
+        .assert_json_path("recipients.0.relation", "following");
+
+    // Quick-search also surfaces random non-followed users for random messaging.
+    app.get("/messages/recipients?q=rory")
+        .acting_as(&viewer)
+        .await
+        .assert_ok()
+        .assert_json_path("recipients.0.handle", "rory_random")
+        .assert_json_path("recipients.0.relation", "other");
+
+    // Blocked users are never returned in quick-search.
+    app.get("/messages/recipients?q=bram")
+        .acting_as(&viewer)
+        .await
+        .assert_ok()
+        .assert_json(json!({ "recipients": [] }));
+
+    // Starting a direct message works with a random non-followed @handle and opens thread view.
+    app.post("/messages/start")
+        .acting_as(&viewer)
+        .form([("handle", "@rory_random")])
+        .await
+        .assert_redirect();
+
+    let (one, two) = if viewer.id < random_user.id {
+        (viewer.id, random_user.id)
+    } else {
+        (random_user.id, viewer.id)
+    };
+    let conv = Conversation::first_where(Conversation::user_one_id.eq(one) & Conversation::user_two_id.eq(two))
+        .await?
+        .expect("conversation with random user should exist");
+
+    app.get(format!("/messages/{}", conv.id))
+        .acting_as(&viewer)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Messages/Index")
+        .equals("is_thread_view", true)
+        .equals("active_conversation_id", conv.id);
+
+    Ok(())
+}

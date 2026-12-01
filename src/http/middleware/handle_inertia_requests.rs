@@ -69,7 +69,8 @@ fn cached_head_prefix(component: &str) -> Arc<String> {
     prefix.push_str(
         "<!DOCTYPE html>\n<html lang=\"en\" data-theme=\"lights_out\">\n<head>\n\
          <meta charset=\"utf-8\">\n\
-         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\
+         <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n\
+         <meta name=\"theme-color\" content=\"#000000\">\n\
          <title>Oxidize — Microblogging on Laravel for Rust</title>\n\
          <link rel=\"preconnect\" href=\"https://fonts.bunny.net\">\n\
          <link rel=\"stylesheet\" href=\"https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700|jetbrains-mono:400,500\">\n",

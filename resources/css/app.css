@@ -45,8 +45,10 @@
     --x-blue: #1d9bf0;
 }
 
-html {
-    scrollbar-gutter: stable;
+@media (min-width: 640px) {
+    html {
+        scrollbar-gutter: stable;
+    }
 }
 
 html,
@@ -54,7 +56,22 @@ body {
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+input[type='search']::-webkit-search-cancel-button {
+    display: none;
 }
 
 ::selection {

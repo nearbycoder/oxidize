@@ -73,7 +73,7 @@ export default function ListShow({
                         value={addForm.data.handle}
                         onChange={(e) => addForm.setData('handle', e.target.value)}
                         placeholder="Add @handle to this list..."
-                        className="flex-1 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-1.5 text-sm outline-none focus:border-[#1D9BF0]"
+                        className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--bg-card)] px-3.5 py-1.5 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                     />
                     <button
                         type="submit"

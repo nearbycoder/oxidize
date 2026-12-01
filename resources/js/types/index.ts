@@ -4,6 +4,7 @@ export type ReplyPolicy = 'everyone' | 'following' | 'mentioned';
 export type PostStatus = 'published' | 'scheduled' | 'draft';
 export type MediaKind = 'image' | 'gif';
 export type NotificationKind = 'like' | 'reply' | 'repost' | 'quote' | 'mention' | 'follow' | 'dm';
+export type DmRelation = 'mutual' | 'following' | 'follower' | 'other';
 
 export interface User {
     id: number;
@@ -166,6 +167,15 @@ export interface ConversationSummary {
     last_message: DirectMessageView | null;
     unread_count: number;
     last_message_at: string | null;
+}
+
+export interface DmRecipient {
+    id: number;
+    name: string;
+    handle: string;
+    avatar_url: string | null;
+    verified_kind: VerifiedKind;
+    relation: DmRelation;
 }
 
 export interface UserList {

@@ -118,14 +118,14 @@ export default function Settings({
 
     return (
         <AppLayout hideRightSidebar>
-            <div className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/85 px-5 py-3.5 backdrop-blur-md">
-                <h1 className="text-xl font-black">Settings &amp; MCP Control Center</h1>
+            <div className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/85 px-4 py-3 backdrop-blur-md sm:px-5 sm:py-3.5">
+                <h1 className="text-lg font-black sm:text-xl">Settings &amp; MCP Control Center</h1>
                 <p className="text-xs text-[var(--text-muted)]">
                     Manage personal MCP tokens, social OAuth accounts, themes, and safety
                 </p>
             </div>
 
-            <div className="flex overflow-x-auto border-b border-[var(--border)]">
+            <div className="no-scrollbar flex overflow-x-auto border-b border-[var(--border)]">
                 {sections.map((sec) => {
                     const Icon = sec.icon;
                     return (
@@ -133,21 +133,21 @@ export default function Settings({
                             key={sec.id}
                             type="button"
                             onClick={() => setActiveSection(sec.id)}
-                            className={`relative flex shrink-0 items-center gap-2 px-5 py-3.5 text-sm font-semibold transition hover:bg-[var(--bg-hover)] ${
+                            className={`relative flex shrink-0 items-center gap-2 px-3.5 py-3 text-sm font-semibold transition hover:bg-[var(--bg-hover)] sm:px-5 sm:py-3.5 ${
                                 activeSection === sec.id ? 'font-bold text-[var(--text)]' : 'text-[var(--text-muted)]'
                             }`}
                         >
                             <Icon className="h-4 w-4" />
                             <span>{sec.label}</span>
                             {activeSection === sec.id && (
-                                <span className="absolute inset-x-4 bottom-0 h-1 rounded-full bg-[#F53003]" />
+                                <span className="absolute inset-x-3 bottom-0 h-1 rounded-full bg-[#F53003] sm:inset-x-4" />
                             )}
                         </button>
                     );
                 })}
             </div>
 
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
                 {activeSection === 'mcp' && (
                     <div className="flex flex-col gap-6">
                         {newToken && (
@@ -188,7 +188,7 @@ export default function Settings({
                                     value={tokenForm.data.name}
                                     onChange={(e) => tokenForm.setData('name', e.target.value)}
                                     placeholder="Token label (e.g. Claude Code, Cursor, T3 Code)"
-                                    className="min-w-[220px] flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none focus:border-[#1D9BF0]"
+                                    className="w-full min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-base outline-none focus:border-[#1D9BF0] sm:min-w-[220px] sm:text-sm"
                                 />
                                 <button
                                     type="submit"
@@ -329,13 +329,13 @@ export default function Settings({
                                         value={selectedTool}
                                         onChange={(e) => setSelectedTool(e.target.value)}
                                         placeholder="Tool name"
-                                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-xs outline-none"
+                                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-base outline-none sm:text-xs"
                                     />
                                     <textarea
                                         rows={5}
                                         value={toolArgs}
                                         onChange={(e) => setToolArgs(e.target.value)}
-                                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-xs outline-none"
+                                        className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-base outline-none sm:text-xs"
                                     />
                                 </div>
                                 <pre className="max-h-56 overflow-auto rounded-xl border border-[var(--border)] bg-black/60 p-3 font-mono text-[11px] text-emerald-300">
@@ -361,7 +361,7 @@ export default function Settings({
                                 return (
                                     <div
                                         key={provider}
-                                        className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4"
+                                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-4"
                                     >
                                         <div>
                                             <p className="font-bold capitalize">{provider}</p>
@@ -458,7 +458,7 @@ export default function Settings({
                                 value={passwordForm.data.password}
                                 onChange={(e) => passwordForm.setData('password', e.target.value)}
                                 placeholder="New password (min 8 chars)"
-                                className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none"
+                                className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-base outline-none sm:text-sm"
                             />
                             {passwordForm.errors.password && (
                                 <p className="text-xs text-rose-400">{passwordForm.errors.password}</p>
@@ -469,7 +469,7 @@ export default function Settings({
                                 value={passwordForm.data.password_confirmation}
                                 onChange={(e) => passwordForm.setData('password_confirmation', e.target.value)}
                                 placeholder="Confirm new password"
-                                className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm outline-none"
+                                className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-base outline-none sm:text-sm"
                             />
                             <button
                                 type="submit"

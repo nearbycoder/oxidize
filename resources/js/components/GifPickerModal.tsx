@@ -44,13 +44,13 @@ export function GifPickerModal({
     return (
         <div
             onClick={onClose}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-4"
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)] shadow-2xl"
+                className="flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)] shadow-2xl"
             >
-                <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+                <div className="flex items-center gap-2 border-b border-[var(--border)] px-3 py-3 sm:gap-3 sm:px-4">
                     <button
                         type="button"
                         onClick={onClose}
@@ -59,21 +59,22 @@ export function GifPickerModal({
                     >
                         <X className="h-5 w-5" />
                     </button>
-                    <div className="relative flex-1">
+                    <div className="relative min-w-0 flex-1">
                         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                         <input
-                            type="text"
+                            type="search"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="Search animated GIFs..."
                             autoFocus
-                            className="w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] py-2 pl-9 pr-4 text-sm outline-none focus:border-[#1D9BF0]"
+                            className="w-full rounded-full border border-[var(--border)] bg-[var(--bg-card)] py-2 pl-9 pr-3 text-base outline-none focus:border-[#1D9BF0] sm:pr-4 sm:text-sm"
                         />
                     </div>
                     {onUploadGifFile && (
-                        <label className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[#1D9BF0]/15 px-3 py-1.5 text-xs font-semibold text-[#1D9BF0] hover:bg-[#1D9BF0]/25">
+                        <label className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[#1D9BF0]/15 px-3 py-1.5 text-xs font-semibold text-[#1D9BF0] hover:bg-[#1D9BF0]/25">
                             <Upload className="h-3.5 w-3.5" />
-                            <span>Upload .gif</span>
+                            <span className="hidden sm:inline">Upload .gif</span>
+                            <span className="sm:hidden">.gif</span>
                             <input
                                 type="file"
                                 accept="image/gif"

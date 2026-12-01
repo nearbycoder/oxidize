@@ -26,7 +26,7 @@ export default function Scheduled({ scheduled }: { scheduled: PostView[] }) {
             ) : (
                 scheduled.map((post) => (
                     <div key={post.id} className="flex flex-col gap-2.5 border-b border-[var(--border)] px-4 py-4">
-                        <div className="flex items-center justify-between gap-2 text-xs text-[#F53003]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#F53003]">
                             <span className="flex items-center gap-1.5 font-semibold">
                                 <CalendarClock className="h-4 w-4" />
                                 Scheduled for {formatFullDate(post.scheduled_at)}

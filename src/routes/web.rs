@@ -68,6 +68,7 @@ pub fn routes(route: &mut Router) {
         route.post("/notifications/read", notifications::mark_read);
 
         route.get("/messages", messages::index);
+        route.get("/messages/recipients", messages::search_recipients);
         route.post("/messages/start", messages::start);
         route.get("/messages/{conversation}", messages::show);
         route

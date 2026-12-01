@@ -2,9 +2,15 @@ use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use crate::actions::{messages, posts::AuthorSummary};
+use crate::actions::{messages, posts::AuthorSummary, social_graph};
 use crate::models::{Conversation, ConversationPolicy, User};
 use crate::support::media;
+
+#[laravel::query]
+pub struct RecipientSearchQuery {
+    #[default]
+    pub q: String,
+}
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -24,7 +30,10 @@ pub struct SendMessageInput {
 }
 
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
-    let conversations = messages::list_conversations_for(user.id).await?;
+    let (conversations, contacts) = tokio::try_join!(
+        messages::list_conversations_for(user.id),
+        messages::list_dm_contacts(user.id, 100),
+    )?;
     let active_conversation_id = conversations.first().map(|c| c.id);
     let (active_peer, thread) = if let Some(cid) = active_conversation_id {
         let conv = Conversation::find_or_fail(cid).await?;
@@ -39,9 +48,11 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         "Messages/Index",
         props! {
             conversations,
+            contacts,
             active_conversation_id,
             active_peer,
             messages => thread,
+            is_thread_view => false,
         },
     ))
 }
@@ -49,19 +60,32 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 pub async fn show(Authenticated(user): Authenticated<User>, conversation: Conversation) -> laravel::Result<Page> {
     user.authorize(ConversationPolicy::view, &conversation).await?;
 
-    let conversations = messages::list_conversations_for(user.id).await?;
-    let peer = User::find_or_fail(conversation.peer_id(user.id)).await?;
-    let thread = messages::load_conversation_messages(&conversation, user.id, true).await?;
+    let (conversations, contacts, peer, thread) = tokio::try_join!(
+        messages::list_conversations_for(user.id),
+        messages::list_dm_contacts(user.id, 100),
+        User::find_or_fail(conversation.peer_id(user.id)),
+        messages::load_conversation_messages(&conversation, user.id, true),
+    )?;
 
     Ok(inertia::render(
         "Messages/Index",
         props! {
             conversations,
+            contacts,
             active_conversation_id => Some(conversation.id),
             active_peer => Some(AuthorSummary::from(&peer)),
             messages => thread,
+            is_thread_view => true,
         },
     ))
+}
+
+pub async fn search_recipients(
+    Authenticated(user): Authenticated<User>,
+    Query(query): Query<RecipientSearchQuery>,
+) -> laravel::Result<Json<serde_json::Value>> {
+    let recipients = messages::search_dm_recipients(user.id, &query.q, 20).await?;
+    Ok(Json(serde_json::json!({ "recipients": recipients })))
 }
 
 pub async fn start(
@@ -73,6 +97,16 @@ pub async fn start(
         inertia::flash("toast", format!("No user found for @{handle}"))?;
         return Ok(Redirect::back());
     };
+
+    if target.id == user.id {
+        inertia::flash("toast", "You can't start a direct message with yourself.")?;
+        return Ok(Redirect::back());
+    }
+
+    if social_graph::is_blocked_either_way(user.id, target.id).await? {
+        inertia::flash("toast", format!("You can't message @{handle}."))?;
+        return Ok(Redirect::back());
+    }
 
     let conv = messages::find_or_create_conversation(user.id, target.id).await?;
     Ok(redirect!(show, &conv))

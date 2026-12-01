@@ -98,7 +98,7 @@ export function PostCard({
             onClick={() => {
                 if (!isDetail) router.visit(`/posts/${post.id}`);
             }}
-            className={`relative border-b border-[var(--border)] px-4 py-3 transition ${
+            className={`relative border-b border-[var(--border)] px-3.5 py-3 transition sm:px-4 ${
                 isDetail ? '' : 'cursor-pointer hover:bg-[var(--bg-hover)]'
             }`}
         >
@@ -290,7 +290,7 @@ export function PostCard({
                     )}
 
                     {post.body && (
-                        <div className={`mt-1 leading-relaxed ${isDetail ? 'text-[17px]' : 'text-[15px]'}`}>
+                        <div className={`mt-1 break-words leading-relaxed ${isDetail ? 'text-[17px]' : 'text-[15px]'}`}>
                             <RichText text={post.body} />
                         </div>
                     )}
@@ -339,7 +339,7 @@ export function PostCard({
                                 </span>
                             </div>
                             {post.quoted_post.body && (
-                                <p className="mt-1.5 text-sm leading-snug">{post.quoted_post.body}</p>
+                                <p className="mt-1.5 break-words text-sm leading-snug">{post.quoted_post.body}</p>
                             )}
                             {post.quoted_post.media.length > 0 && (
                                 <img
@@ -511,7 +511,7 @@ export function PostCard({
                             onChange={(e) => setEditBody(e.target.value)}
                             rows={4}
                             autoFocus
-                            className="w-full rounded-xl border border-[var(--border)] bg-transparent p-3 text-sm outline-none focus:border-[#1D9BF0]"
+                            className="w-full rounded-xl border border-[var(--border)] bg-transparent p-3 text-base outline-none focus:border-[#1D9BF0] sm:text-sm"
                         />
                         <div className="mt-3 flex justify-end gap-2">
                             <button
@@ -570,13 +570,13 @@ function ModalShell({ title, onClose, children }: { title: string; onClose: () =
                 e.stopPropagation();
                 onClose();
             }}
-            className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-16 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-3 pt-6 backdrop-blur-sm sm:px-4 sm:pt-16"
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)] shadow-2xl"
+                className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)] shadow-2xl"
             >
-                <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border)] bg-[var(--bg)] px-4 py-3">
                     <h2 className="text-base font-bold">{title}</h2>
                     <button
                         type="button"
