@@ -4,6 +4,20 @@
 
 A full-featured **Twitter / X microblogging platform** built end-to-end in **[Laravel for Rust](https://laravel.com/rust)**, pushing the entire Laravel Rust ecosystem to its limits — complete with image & animated GIF uploads, polls, threads, quote posts, DMs, curated lists, social logins, Reverb WebSockets, Durable Workflows, full-text search, a **28-tool Model Context Protocol (MCP) server**, and one-click **Coolify** deployment.
 
+## Preview
+
+![Oxidize Home Timeline](assets/screenshots/home.png)
+
+| Profile & Analytics (`/@ferris`) | Settings & Live MCP Playground (`/settings`) |
+| --- | --- |
+| ![Oxidize Profile Page](assets/screenshots/profile.png) | ![Oxidize Settings and MCP Playground](assets/screenshots/mcp-playground.png) |
+
+## Performance & Footprint
+
+Compiled with ThinLTO (`54 MB` stripped binary, `35.5 MB` PSS / `16.2 MB` private dirty idle on a 2-vCPU container), epoch-invalidated zero-copy read caches, SQLite WAL tuning, fast Inertia root rendering, and in-memory animated GIF serving:
+
+![Oxidize Performance Benchmarks](assets/screenshots/benchmarks.png)
+
 ## What's Inside (Laravel for Rust Tooling Showcase)
 
 - **Microblogging Core**: `For you` algorithmic feed & `Following` chronological feed, multi-post thread composer, replies with reply-policy enforcement (`everyone` / `following` / `mentioned`), reposts, quote posts, likes, private bookmarks, pinned posts, post editing, post & account analytics, sensitive media warnings, rich `#hashtag` / `@mention` / URL parsing & link preview cards.
