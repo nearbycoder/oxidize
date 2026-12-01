@@ -34,12 +34,14 @@ jobs:
             CARGO_INCREMENTAL: 0
             # Override .cargo/config.toml's shared local build-dir for rust-cache...
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            DB_CONNECTION: postgres
             DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
         steps:
             - uses: actions/checkout@v7
 
-            - uses: dtolnay/rust-toolchain@stable
+            - uses: dtolnay/rust-toolchain@master
               with:
+                  toolchain: 1.99.1
                   components: rustfmt, clippy
 
             - name: Check formatting

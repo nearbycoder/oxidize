@@ -21,6 +21,11 @@ pub fn configure() -> ApplicationBuilder {
             routing
                 .routes(|route| {
                     route.get("/gifs/{name}", crate::http::handlers::media::serve_gif);
+                    route.get("/og/default.png", crate::http::handlers::og::default_card);
+                    route.get("/og/posts/{post}/card.png", crate::http::handlers::og::post_card);
+                    route.get("/og/users/{handle}/card.png", crate::http::handlers::og::profile_card);
+                    route.get("/og/hashtags/{tag}/card.png", crate::http::handlers::og::hashtag_card);
+                    route.get("/og/lists/{user_list}/card.png", crate::http::handlers::og::list_card);
                 })
                 .web(routes::web::routes)
                 .api(routes::api::routes)

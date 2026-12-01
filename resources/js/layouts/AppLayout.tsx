@@ -4,7 +4,6 @@ import {
     Bookmark,
     CalendarClock,
     Feather,
-    Flame,
     Home,
     List as ListIcon,
     LogIn,
@@ -196,9 +195,11 @@ export function AppLayout({
                         href="/"
                         className="mb-1 flex h-12 w-12 items-center justify-center gap-2.5 rounded-full transition hover:bg-[var(--bg-hover)] lg:w-fit lg:px-3"
                     >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F53003] to-[#FF7A45] text-white shadow-md shadow-[#F53003]/30">
-                            <Flame className="h-5 w-5" />
-                        </span>
+                        <img
+                            src="/logo.png"
+                            alt="Oxidize"
+                            className="h-9 w-9 shrink-0 rounded-xl shadow-md shadow-[#F53003]/25"
+                        />
                         <span className="hidden text-xl font-black tracking-tight lg:inline">Oxidize</span>
                     </Link>
 
@@ -298,9 +299,11 @@ export function AppLayout({
                         </button>
 
                         <Link href="/" className="flex items-center gap-2" aria-label="Oxidize Home">
-                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#F53003] to-[#FF7A45] text-white shadow-sm shadow-[#F53003]/30">
-                                <Flame className="h-4 w-4" />
-                            </span>
+                            <img
+                                src="/logo.png"
+                                alt="Oxidize"
+                                className="h-7 w-7 shrink-0 rounded-lg shadow-sm shadow-[#F53003]/25"
+                            />
                             <span className="text-[17px] font-black tracking-tight">Oxidize</span>
                         </Link>
 
@@ -448,9 +451,11 @@ export function AppLayout({
                                     </div>
                                 ) : (
                                     <div className="flex items-center gap-2.5">
-                                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#F53003] to-[#FF7A45] text-white">
-                                            <Flame className="h-5 w-5" />
-                                        </span>
+                                        <img
+                                            src="/logo.png"
+                                            alt="Oxidize"
+                                            className="h-9 w-9 shrink-0 rounded-xl shadow-md shadow-[#F53003]/25"
+                                        />
                                         <span className="text-lg font-black">Oxidize</span>
                                     </div>
                                 )}

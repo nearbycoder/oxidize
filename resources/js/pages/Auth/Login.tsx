@@ -1,5 +1,4 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Flame } from 'lucide-react';
 import type { SharedProps } from '../../types';
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -26,9 +25,11 @@ export default function Login({ providers }: { providers: string[] }) {
         <div className="flex min-h-dvh flex-col items-center justify-center bg-[var(--bg)] px-4 py-8 sm:py-12">
             <div className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-2xl sm:p-8">
                 <Link href="/" className="mx-auto flex w-fit items-center gap-2.5">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F53003] to-[#FF7A45] text-white">
-                        <Flame className="h-6 w-6" />
-                    </span>
+                    <img
+                        src="/logo.png"
+                        alt="Oxidize"
+                        className="h-11 w-11 shrink-0 rounded-2xl shadow-lg shadow-[#F53003]/25"
+                    />
                     <span className="text-2xl font-black tracking-tight">Oxidize</span>
                 </Link>
 

@@ -6,6 +6,7 @@ pub mod mcp;
 pub mod media;
 pub mod messages;
 pub mod notifications;
+pub mod og;
 pub mod post_interactions;
 pub mod posts;
 pub mod profiles;
