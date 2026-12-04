@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Cpu, Flame, Search } from 'lucide-react';
+import { Coffee, Cpu, Flame, Search } from 'lucide-react';
 import { useState } from 'react';
 import { formatCompact } from '../lib/format';
 import type { SharedProps, TrendingTag, UserCard } from '../types';
@@ -151,7 +151,15 @@ export function RightSidebar({ trends, suggestions }: { trends?: TrendingTag[]; 
             </div>
 
             <footer className="px-2 pb-6 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                Built with Laravel for Rust · Inertia v3 · Reverb WebSockets · Durable Workflows · MCP 2025-03-26
+                Built with Laravel for Rust · Inertia v3 · Reverb WebSockets · Durable Workflows · MCP 2025-03-26 ·{' '}
+                <a
+                    href="https://buymeacoffee.com/nearbycoder"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="whitespace-nowrap hover:underline"
+                >
+                    <Coffee size={12} className="inline align-[-2px]" aria-hidden="true" /> Buy me a coffee
+                </a>
             </footer>
         </aside>
     );
