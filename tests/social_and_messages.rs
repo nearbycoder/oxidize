@@ -220,3 +220,27 @@ async fn dm_quick_search_lists_following_followers_and_allows_random_handles(app
 
     Ok(())
 }
+
+#[laravel::test]
+async fn public_pages_leave_out_sign_in_details(app: Application) -> laravel::Result<()> {
+    let owner = create!(User::factory() {
+        handle: "list_owner",
+        email: "owner@example.com",
+    })
+    .await?;
+    let list = create!(UserList {
+        owner_id: owner.id,
+        name: "Public list",
+    })
+    .await?;
+
+    for url in [
+        "/@list_owner".to_owned(),
+        "/@list_owner/followers".to_owned(),
+        format!("/lists/{}", list.id),
+    ] {
+        app.get(url).await.assert_ok().assert_dont_see("owner@example.com");
+    }
+
+    Ok(())
+}
