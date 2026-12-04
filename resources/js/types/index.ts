@@ -10,7 +10,6 @@ export interface User {
     id: number;
     name: string;
     handle: string;
-    email: string;
     bio: string;
     location: string;
     website: string;

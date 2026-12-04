@@ -34,13 +34,17 @@ pub struct User {
     pub name: String,
     #[search(prefix)]
     pub handle: String,
+    #[serde(skip)]
     pub email: String,
+    #[serde(skip)]
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: Option<PasswordHash>,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    #[serde(skip)]
     pub provider: Option<Provider>,
+    #[serde(skip)]
     pub provider_id: Option<String>,
     #[default]
     #[search]
