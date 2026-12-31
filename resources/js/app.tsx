@@ -1,6 +1,7 @@
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/react';
 import { configureEcho } from '@laravel/echo-react';
+import { countVisits } from './lib/visits';
 
 const reverbKey = import.meta.env.VITE_REVERB_APP_KEY as string | undefined;
 if (reverbKey && reverbKey.length > 0 && typeof window !== 'undefined') {
@@ -13,6 +14,8 @@ if (reverbKey && reverbKey.length > 0 && typeof window !== 'undefined') {
         // Reverb client configuration is optional when BROADCAST_CONNECTION=log.
     }
 }
+
+countVisits();
 
 void createInertiaApp({
     serverHead: true,
